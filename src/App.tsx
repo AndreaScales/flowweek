@@ -1,11 +1,22 @@
-import { useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import { useEffect, useState } from 'react'
 import { usePreferencesStore } from '@/stores/preferencesStore'
-import { useTaskStore } from '@/stores/taskStore'
+import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow'
 
 function App() {
-  const { theme, setTheme, accentColor } = usePreferencesStore()
-  const { tasks, addTask } = useTaskStore()
+  const { onboardingComplete, theme, accentColor } = usePreferencesStore()
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    // Wait for Zustand persist to finish hydrating from localStorage
+    const unsub = usePreferencesStore.persist.onFinishHydration(() => {
+      setHydrated(true)
+    })
+    // If already hydrated (sync storage), set immediately
+    if (usePreferencesStore.persist.hasHydrated()) {
+      setHydrated(true)
+    }
+    return () => unsub()
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -15,44 +26,19 @@ function App() {
     document.documentElement.style.setProperty('--user-accent', accentColor)
   }, [accentColor])
 
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light')
+  if (!hydrated) {
+    return null // Brief flash while localStorage loads
   }
 
-  const addTestTask = () => {
-    addTask({
-      title: `Test Task ${tasks.length + 1}`,
-      category: 'school',
-      timeEstimate: 'medium',
-      deadline: null,
-    })
+  if (!onboardingComplete) {
+    return <OnboardingFlow onComplete={() => {}} />
   }
 
+  // Placeholder for main app — will be built in later steps
   return (
     <div className="flex flex-col items-center justify-center min-h-svh gap-4">
       <h1 className="text-3xl font-bold text-foreground">FlowWeek</h1>
-      <p className="text-muted-foreground">Your week, planned for you.</p>
-      <div className="flex gap-3">
-        <Button onClick={toggleTheme}>
-          Toggle {theme === 'light' ? 'Dark' : 'Light'} Mode
-        </Button>
-        <Button variant="secondary" onClick={addTestTask}>
-          Add Test Task
-        </Button>
-      </div>
-      <div className="mt-4 text-sm text-muted-foreground">
-        {tasks.length === 0 ? (
-          <p>No tasks yet. Click "Add Test Task" to create one.</p>
-        ) : (
-          <ul className="space-y-1">
-            {tasks.map((task) => (
-              <li key={task.id} className="text-foreground">
-                {task.title} — {task.category} — {task.timeEstimate}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="text-muted-foreground">Onboarding complete! Main app coming soon.</p>
     </div>
   )
 }
