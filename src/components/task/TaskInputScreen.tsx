@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { useTaskStore } from '@/stores/taskStore'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { CATEGORY_COLORS, CATEGORY_LABELS, TIME_ESTIMATE_LABELS } from '@/lib/constants'
+import { distribute } from '@/lib/distributor'
 import { TaskForm } from './TaskForm'
 
 interface TaskInputScreenProps {
@@ -10,8 +11,17 @@ interface TaskInputScreenProps {
 
 export function TaskInputScreen({ onPlanWeek }: TaskInputScreenProps) {
   const tasks = useTaskStore((s) => s.tasks)
+  const setSchedule = useTaskStore((s) => s.setSchedule)
   const removeTask = useTaskStore((s) => s.removeTask)
-  const userName = usePreferencesStore((s) => s.userName)
+  const preferences = usePreferencesStore()
+  const userName = preferences.userName
+
+  const handlePlanWeek = () => {
+    const schedule = distribute(tasks, preferences)
+    console.log('Distribution result:', schedule)
+    setSchedule(schedule)
+    onPlanWeek()
+  }
 
   return (
     <div className="min-h-svh flex flex-col">
@@ -63,7 +73,7 @@ export function TaskInputScreen({ onPlanWeek }: TaskInputScreenProps) {
 
       {tasks.length > 0 && (
         <div className="p-4 border-t">
-          <Button onClick={onPlanWeek} className="w-full" size="lg">
+          <Button onClick={handlePlanWeek} className="w-full" size="lg">
             Plan My Week
           </Button>
         </div>
