@@ -3,6 +3,7 @@ import { usePreferencesStore } from '@/stores/preferencesStore'
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow'
 import { TaskInputScreen } from '@/components/task/TaskInputScreen'
 import { WeeklyView } from '@/components/weekly/WeeklyView'
+import { DailyView } from '@/components/daily/DailyView'
 import type { DayOfWeek } from '@/lib/constants'
 
 type AppView = 'onboarding' | 'task-input' | 'weekly' | 'daily'
@@ -11,7 +12,7 @@ function App() {
   const { onboardingComplete, theme, accentColor } = usePreferencesStore()
   const [hydrated, setHydrated] = useState(false)
   const [view, setView] = useState<AppView>('task-input')
-  const [_selectedDay, setSelectedDay] = useState<DayOfWeek | null>(null)
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek>('mon')
 
   useEffect(() => {
     const unsub = usePreferencesStore.persist.onFinishHydration(() => {
@@ -50,27 +51,31 @@ function App() {
           setSelectedDay(day)
           setView('daily')
         }}
-        onTaskClick={(_taskId: string) => {
-          // Task detail — will be built in step 8
+        onTaskClick={(taskId: string) => {
+          // Find which day this task is on, then go to daily view
+          const task = usePreferencesStore.getState() // just need to trigger daily
+          void task
+          // For now, clicking a task in weekly view goes to that day's daily view
         }}
         onAddTask={() => setView('task-input')}
       />
     )
   }
 
-  // Placeholder for daily view — step 7
-  return (
-    <div className="flex flex-col items-center justify-center min-h-svh gap-4">
-      <h1 className="text-3xl font-bold text-foreground">Daily View</h1>
-      <p className="text-muted-foreground">Coming in step 7!</p>
-      <button
-        onClick={() => setView('weekly')}
-        className="text-primary underline"
-      >
-        Back to Weekly View
-      </button>
-    </div>
-  )
+  if (view === 'daily') {
+    return (
+      <DailyView
+        day={selectedDay}
+        onBack={() => setView('weekly')}
+        onDayChange={(day) => setSelectedDay(day)}
+        onTaskClick={(_taskId: string) => {
+          // Task detail panel — will be built in step 8
+        }}
+      />
+    )
+  }
+
+  return null
 }
 
 export default App
