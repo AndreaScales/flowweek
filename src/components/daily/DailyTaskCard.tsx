@@ -1,4 +1,4 @@
-import { CATEGORY_COLORS, CATEGORY_LABELS, TIME_ESTIMATE_LABELS } from '@/lib/constants'
+import { CATEGORY_COLORS, CATEGORY_LABELS, TIME_ESTIMATE_LABELS, DAYS_OF_WEEK, DAY_SHORT_LABELS, type DayOfWeek } from '@/lib/constants'
 import { formatTimeDisplay, estimateDuration, minutesToTime } from '@/lib/timeUtils'
 import type { Task } from '@/stores/taskStore'
 
@@ -6,9 +6,10 @@ interface DailyTaskCardProps {
   task: Task
   onToggleComplete: () => void
   onClick: () => void
+  onMove?: (day: DayOfWeek) => void
 }
 
-export function DailyTaskCard({ task, onToggleComplete, onClick }: DailyTaskCardProps) {
+export function DailyTaskCard({ task, onToggleComplete, onClick, onMove }: DailyTaskCardProps) {
   const startTime = task.scheduledTime ? formatTimeDisplay(task.scheduledTime) : ''
   const endMinutes = task.scheduledTime
     ? parseInt(task.scheduledTime.split(':')[0]) * 60 +
@@ -79,6 +80,26 @@ export function DailyTaskCard({ task, onToggleComplete, onClick }: DailyTaskCard
             </p>
           )}
         </button>
+
+        {/* Move to dropdown */}
+        {onMove && task.status !== 'complete' && (
+          <select
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              if (e.target.value) {
+                onMove(e.target.value as DayOfWeek)
+                e.target.value = ''
+              }
+            }}
+            defaultValue=""
+            className="text-xs h-7 rounded border bg-background px-1 text-muted-foreground flex-shrink-0"
+          >
+            <option value="" disabled>Move</option>
+            {DAYS_OF_WEEK.filter((d) => d !== task.scheduledDay).map((d) => (
+              <option key={d} value={d}>{DAY_SHORT_LABELS[d]}</option>
+            ))}
+          </select>
+        )}
       </div>
     </div>
   )
