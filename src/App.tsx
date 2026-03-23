@@ -6,6 +6,7 @@ import { TaskInputScreen } from '@/components/task/TaskInputScreen'
 import { WeeklyView } from '@/components/weekly/WeeklyView'
 import { DailyView } from '@/components/daily/DailyView'
 import { TaskDetail } from '@/components/task/TaskDetail'
+import { SettingsPanel } from '@/components/settings/SettingsPanel'
 import type { DayOfWeek } from '@/lib/constants'
 
 type AppView = 'onboarding' | 'task-input' | 'weekly' | 'daily'
@@ -16,6 +17,7 @@ function App() {
   const [view, setView] = useState<AppView>('task-input')
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>('mon')
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
 
   useEffect(() => {
     const unsub = usePreferencesStore.persist.onFinishHydration(() => {
@@ -36,7 +38,6 @@ function App() {
   }, [accentColor])
 
   const openTaskDetail = (taskId: string) => {
-    // If in weekly view, find the task's day and switch to daily first
     if (view === 'weekly') {
       const task = useTaskStore.getState().tasks.find((t) => t.id === taskId)
       if (task?.scheduledDay) {
@@ -69,6 +70,7 @@ function App() {
           }}
           onTaskClick={openTaskDetail}
           onAddTask={() => setView('task-input')}
+          onOpenSettings={() => setShowSettings(true)}
         />
       )}
 
@@ -86,6 +88,10 @@ function App() {
           taskId={selectedTaskId}
           onClose={() => setSelectedTaskId(null)}
         />
+      )}
+
+      {showSettings && (
+        <SettingsPanel onClose={() => setShowSettings(false)} />
       )}
     </>
   )

@@ -58,7 +58,6 @@ export function ThemeStep({ theme, accentColor, onThemeChange, onAccentChange }:
               }`}
               style={{
                 backgroundColor: color,
-                ringColor: accentColor === color ? color : undefined,
               }}
             />
           ))}

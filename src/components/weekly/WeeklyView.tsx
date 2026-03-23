@@ -9,11 +9,12 @@ interface WeeklyViewProps {
   onDayClick: (day: DayOfWeek) => void
   onTaskClick: (taskId: string) => void
   onAddTask: () => void
+  onOpenSettings?: () => void
 }
 
 const HOUR_HEIGHT = 60
 
-export function WeeklyView({ onDayClick, onTaskClick, onAddTask }: WeeklyViewProps) {
+export function WeeklyView({ onDayClick, onTaskClick, onAddTask, onOpenSettings }: WeeklyViewProps) {
   const tasks = useTaskStore((s) => s.tasks)
   const userName = usePreferencesStore((s) => s.userName)
   const fixedCommitments = usePreferencesStore((s) => s.fixedCommitments)
@@ -68,12 +69,23 @@ export function WeeklyView({ onDayClick, onTaskClick, onAddTask }: WeeklyViewPro
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b">
         <h1 className="text-lg font-bold text-foreground">{userName}'s Week</h1>
-        <button
-          onClick={onAddTask}
-          className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg font-bold hover:opacity-90 transition-opacity"
-        >
-          +
-        </button>
+        <div className="flex items-center gap-2">
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center hover:bg-secondary/80 transition-colors"
+              title="Settings"
+            >
+              ⚙
+            </button>
+          )}
+          <button
+            onClick={onAddTask}
+            className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-lg font-bold hover:opacity-90 transition-opacity"
+          >
+            +
+          </button>
+        </div>
       </div>
 
       {/* Calendar grid */}
