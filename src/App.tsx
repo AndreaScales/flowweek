@@ -1,13 +1,31 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { usePreferencesStore } from '@/stores/preferencesStore'
+import { useTaskStore } from '@/stores/taskStore'
 
 function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const { theme, setTheme, accentColor } = usePreferencesStore()
+  const { tasks, addTask } = useTaskStore()
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--user-accent', accentColor)
+  }, [accentColor])
 
   const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light'
-    setTheme(next)
-    document.documentElement.setAttribute('data-theme', next)
+    setTheme(theme === 'light' ? 'dark' : 'light')
+  }
+
+  const addTestTask = () => {
+    addTask({
+      title: `Test Task ${tasks.length + 1}`,
+      category: 'school',
+      timeEstimate: 'medium',
+      deadline: null,
+    })
   }
 
   return (
@@ -18,14 +36,22 @@ function App() {
         <Button onClick={toggleTheme}>
           Toggle {theme === 'light' ? 'Dark' : 'Light'} Mode
         </Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
+        <Button variant="secondary" onClick={addTestTask}>
+          Add Test Task
+        </Button>
       </div>
-      <div className="flex gap-2 mt-4">
-        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: 'var(--category-school)' }} />
-        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: 'var(--category-work)' }} />
-        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: 'var(--category-business)' }} />
-        <div className="w-8 h-8 rounded-full" style={{ backgroundColor: 'var(--category-motherhood)' }} />
+      <div className="mt-4 text-sm text-muted-foreground">
+        {tasks.length === 0 ? (
+          <p>No tasks yet. Click "Add Test Task" to create one.</p>
+        ) : (
+          <ul className="space-y-1">
+            {tasks.map((task) => (
+              <li key={task.id} className="text-foreground">
+                {task.title} — {task.category} — {task.timeEstimate}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   )
