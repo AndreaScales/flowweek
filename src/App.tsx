@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow'
+import { TaskInputScreen } from '@/components/task/TaskInputScreen'
+
+type AppView = 'onboarding' | 'task-input' | 'weekly'
 
 function App() {
   const { onboardingComplete, theme, accentColor } = usePreferencesStore()
   const [hydrated, setHydrated] = useState(false)
+  const [view, setView] = useState<AppView>('task-input')
 
   useEffect(() => {
-    // Wait for Zustand persist to finish hydrating from localStorage
     const unsub = usePreferencesStore.persist.onFinishHydration(() => {
       setHydrated(true)
     })
-    // If already hydrated (sync storage), set immediately
     if (usePreferencesStore.persist.hasHydrated()) {
       setHydrated(true)
     }
@@ -27,18 +29,22 @@ function App() {
   }, [accentColor])
 
   if (!hydrated) {
-    return null // Brief flash while localStorage loads
+    return null
   }
 
   if (!onboardingComplete) {
-    return <OnboardingFlow onComplete={() => {}} />
+    return <OnboardingFlow onComplete={() => setView('task-input')} />
   }
 
-  // Placeholder for main app — will be built in later steps
+  if (view === 'task-input') {
+    return <TaskInputScreen onPlanWeek={() => setView('weekly')} />
+  }
+
+  // Placeholder for weekly view — will be built in step 6
   return (
     <div className="flex flex-col items-center justify-center min-h-svh gap-4">
       <h1 className="text-3xl font-bold text-foreground">FlowWeek</h1>
-      <p className="text-muted-foreground">Onboarding complete! Main app coming soon.</p>
+      <p className="text-muted-foreground">Weekly view coming soon!</p>
     </div>
   )
 }
